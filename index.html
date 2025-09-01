@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Separador de Pistas</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        input[type="file"] { margin-bottom: 10px; }
+        button { padding: 10px 20px; background-color: #4CAF50; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #45a049; }
+        #links { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Sube tu canción para separar las pistas</h1>
+    <input type="file" id="audioFile" accept="audio/*">
+    <button onclick="uploadFile()">Subir y Separar</button>
+    <div id="links"></div>
+
+    <script>
+        async function uploadFile() {
+            const fileInput = document.getElementById('audioFile');
+            if (!fileInput.files.length) {
+                alert('Por favor, selecciona un archivo de audio.');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('file', fileInput.files[0]);
+
+            try {
+                const response = await fetch('https://api.moises.ai/v1/stems', {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer TU_API_KEY',
+                    },
+                    body: formData,
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    const linksDiv = document.getElementById('links');
+                    linksDiv.innerHTML = '<h2>Descargar pistas separadas:</h2>';
+                    data.stems.forEach(stem => {
+                        const link = document.createElement('a');
+                        link.href = stem.url;
+                        link.textContent = `Descargar ${stem.name}`;
+                        link.download = stem.name;
+                        linksDiv.appendChild(link);
+                        linksDiv.appendChild(document.createElement('br'));
+                    });
+                } else {
+                    alert('Error al procesar la canción.');
+                }
+            } catch (error) {
+                alert('Hubo un problema al conectar con el servidor.');
+            }
+        }
+    </script>
+</body>
+</html>
